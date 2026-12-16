@@ -42,7 +42,7 @@ if __name__ == '__main__':
     width = int(argv[4]) if len(argv) > 4 else 1200
     harbour.build(theme, light, seed)
     scene = bpy.context.scene
-    setup_render(scene, width, width * 3 // 4, samples)
+    setup_render(scene, width, width * 9 // 10, samples)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', f'preview_{theme}_{light}_{seed}.png')
     scene.render.filepath = out
     bpy.ops.render.render(write_still=True)

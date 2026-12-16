@@ -31,7 +31,7 @@ function ringRadius(change) {
 }
 
 /** Draw all marks on one panel. `map` turns view pixels into screen pixels. */
-export function drawMarks(ctx, marks, now, map, scale) {
+export function drawMarks(ctx, marks, now, map, scale, box = null) {
   for (const m of marks.found) {
     const age = now - m.at;
     const p = map(m.change.cx, m.change.cy);
@@ -79,10 +79,11 @@ export function drawMarks(ctx, marks, now, map, scale) {
     ctx.stroke();
     text(ctx, String(m.number), bx, by + 1, { size: 12, align: 'center', base: 'middle', color: INK.night, weight: '800' });
     // the score and the seconds to spare rise off the find
-    if (m.gainText && age < 2.2) {
+    if (m.gainText && age < 3) {
       ctx.save();
-      ctx.globalAlpha = age > 1.6 ? (2.2 - age) / 0.6 : 1;
-      text(ctx, m.gainText, p.x, p.y - r - 10 - age * 22, { size: 17, align: 'center', color: INK.brass, weight: '900', shadow: true });
+      ctx.globalAlpha = age > 2.4 ? (3 - age) / 0.6 : 1;
+      const tx = box ? Math.max(box.x + 90, Math.min(box.x + box.w - 90, p.x)) : p.x;
+      text(ctx, m.gainText, tx, Math.max(box ? box.y + 22 : 0, p.y - r - 10 - age * 22), { size: 17, align: 'center', color: INK.brass, weight: '900', shadow: true });
       ctx.restore();
     }
   }

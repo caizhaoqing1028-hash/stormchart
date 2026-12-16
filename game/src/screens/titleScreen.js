@@ -35,7 +35,8 @@ export function createTitleScreen(game) {
       ctx.fillRect(0, 0, 1280, 800);
       if (backdrop) {
         const drift = Math.sin(clock * 0.1) * 12;
-        ctx.drawImage(backdrop, -40 + drift, -30, 1360, 1020);
+        const h = (1360 * backdrop.height) / backdrop.width;
+        ctx.drawImage(backdrop, -40 + drift, (800 - h) * 0.45, 1360, h);
       }
       const g = ctx.createLinearGradient(0, 0, 760, 0);
       g.addColorStop(0, 'rgba(6,14,22,0.95)');

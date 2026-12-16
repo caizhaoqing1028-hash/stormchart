@@ -24,8 +24,8 @@ from mathutils import Vector  # noqa: E402
 import harbour  # noqa: E402
 import preview  # noqa: E402
 
-RENDER_W, RENDER_H = 1600, 1200  # rendered, then halved
-OUT_W, OUT_H = 800, 600
+RENDER_W, RENDER_H = 1600, 1440  # rendered, then halved: 10:9 so the panels stand tall in the frame
+OUT_W, OUT_H = 800, 720
 SAMPLES = 64
 MIN_AREA, MAX_AREA = 100, 7000     # changed pixels at 800x600: hidden by design, never a needle
 THRESH = 0.045                      # per-channel change that counts as changed

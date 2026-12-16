@@ -16,7 +16,7 @@ export function drawHarbourLog(ctx, hunt, box, { lines = 5 } = {}) {
   const numberOf = new Map();
   hunt.order.forEach((e, i) => numberOf.set(e.change.id, i + 1));
   recent.forEach((entry, i) => {
-    const y = box.y + 56 + i * 30;
+    const y = box.y + 52 + i * 28;
     const k = KINDS[entry.change.kind];
     drawKindBadge(ctx, entry.change.kind, box.x + 28, y - 5, 11);
     const tag = entry.result === 'found' ? k.title : 'LOST';

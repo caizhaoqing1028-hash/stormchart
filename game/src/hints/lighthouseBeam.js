@@ -47,8 +47,8 @@ export function drawBeam(ctx, beam, now, map, scale, from, clip) {
   const ny = tx - from.x;
   const nl = Math.hypot(nx, ny) || 1;
   const g = ctx.createLinearGradient(from.x, from.y, tx, ty);
-  g.addColorStop(0, `rgba(255,233,166,${0.05 * fade})`);
-  g.addColorStop(1, `rgba(255,233,166,${0.28 * fade})`);
+  g.addColorStop(0, `rgba(255,214,120,${0.03 * fade})`);
+  g.addColorStop(1, `rgba(255,214,120,${0.15 * fade})`);
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
@@ -57,8 +57,8 @@ export function drawBeam(ctx, beam, now, map, scale, from, clip) {
   ctx.closePath();
   ctx.fill();
   const pool = ctx.createRadialGradient(tx, ty, radius * 0.2, tx, ty, radius);
-  pool.addColorStop(0, `rgba(255,240,190,${0.42 * fade})`);
-  pool.addColorStop(1, 'rgba(255,240,190,0)');
+  pool.addColorStop(0, `rgba(255,222,140,${0.22 * fade})`);
+  pool.addColorStop(1, 'rgba(255,222,140,0)');
   ctx.fillStyle = pool;
   ctx.beginPath();
   ctx.arc(tx, ty, radius, 0, Math.PI * 2);
@@ -77,6 +77,6 @@ export function drawBeam(ctx, beam, now, map, scale, from, clip) {
 
 export function drawBeamLabel(ctx, beam, pool, now) {
   const left = Math.max(0, beam.eta - (now - beam.lit));
-  text(ctx, `LAMP LIT · ${beam.ship.name} reaches it in ${Math.ceil(left)}s`, pool.x, pool.y - pool.r - 8,
-    { size: 15, align: 'center', color: INK.beam, weight: '700', shadow: true });
+  text(ctx, `LAMP · ${beam.ship.name} in ${Math.ceil(left)}s`, pool.x, pool.y + pool.r + 18,
+    { size: 15, align: 'center', color: INK.beam, weight: '800', shadow: true });
 }

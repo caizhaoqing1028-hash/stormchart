@@ -212,7 +212,7 @@ function drawShip(ctx, ship, now, map, scale) {
     ctx.rotate(q.heading);
     const g = ctx.createLinearGradient(-size * 2.4, 0, 0, 0);
     g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(1, 'rgba(255,255,255,0.75)');
+    g.addColorStop(1, 'rgba(255,255,255,0.45)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(0, -size * 0.3);

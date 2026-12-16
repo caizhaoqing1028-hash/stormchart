@@ -13,13 +13,13 @@ export function drawRemainingCounter(ctx, hunt, box, now) {
   const lost = countState(hunt, 'lost');
   const pulse = left > 0 && left <= 2 ? 1 + Math.sin(now * 6) * 0.04 : 1;
   ctx.save();
-  ctx.translate(box.x + box.w / 2, box.y + 96);
+  ctx.translate(box.x + box.w / 2, box.y + 78);
   ctx.scale(pulse, pulse);
-  text(ctx, String(left), 0, 0, { size: 96, align: 'center', color: left ? INK.brass : INK.safe, weight: '800', font: 'Georgia, serif', shadow: true });
+  text(ctx, String(left), 0, 0, { size: 80, align: 'center', color: left ? INK.brass : INK.safe, weight: '800', font: 'Georgia, serif', shadow: true });
   ctx.restore();
-  text(ctx, left === 1 ? 'CHANGE LEFT' : 'CHANGES LEFT', box.x + box.w / 2, box.y + 128, { size: 20, align: 'center', color: INK.foam, weight: '800' });
-  text(ctx, `${found} of ${hunt.chart.changes.length} charted`, box.x + box.w / 2, box.y + 156, { size: 15, align: 'center', color: INK.safe, weight: '700' });
-  text(ctx, lost ? `${lost} lost to the ships` : 'none lost yet', box.x + box.w / 2, box.y + 178, { size: 15, align: 'center', color: lost ? INK.wreck : INK.mist, weight: '700' });
+  text(ctx, left === 1 ? 'CHANGE LEFT' : 'CHANGES LEFT', box.x + box.w / 2, box.y + 104, { size: 19, align: 'center', color: INK.foam, weight: '800' });
+  text(ctx, `${found} of ${hunt.chart.changes.length} charted`, box.x + box.w / 2, box.y + 127, { size: 15, align: 'center', color: INK.safe, weight: '700' });
+  text(ctx, lost ? `${lost} lost to the ships` : 'none lost yet', box.x + box.w / 2, box.y + 147, { size: 15, align: 'center', color: lost ? INK.wreck : INK.mist, weight: '700' });
 }
 
 export function drawChangeSlots(ctx, hunt, x, y, size = 30, gap = 4) {

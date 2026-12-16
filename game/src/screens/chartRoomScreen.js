@@ -9,9 +9,9 @@ import { totalStars } from '../save/voyageProgress.js';
 const GRID_X = 262;
 const GRID_Y = 112;
 const CELL_W = 82;
-const CELL_H = 79;
-const THUMB_W = 76;
-const THUMB_H = 57;
+const CELL_H = 80;
+const THUMB_W = 72;
+const THUMB_H = 64;
 
 export function createChartRoomScreen(game) {
   const thumbs = new Map();
@@ -58,15 +58,24 @@ export function createChartRoomScreen(game) {
       SETS.forEach((set, si) => {
         const y = GRID_Y + si * CELL_H;
         text(ctx, `SET ${set.roman}`, 24, y + 12, { size: 12, color: INK.mist, weight: '800' });
-        text(ctx, set.name, 24, y + 36, { size: 24, color: INK.brass, weight: '700', font: 'Georgia, serif' });
-        text(ctx, `${set.changes} changes a chart`, 150 + (set.name.length > 10 ? 40 : 0), y + 34, { size: 13, color: INK.foam, weight: '700' });
-        const how = set.fog ? 'sea fog: clear only round the ships' : `${set.light.join(' & ')} · ships every ${set.stagger}s`;
-        text(ctx, `${how} · ${set.oil} oil`, 24, y + 56, { size: 12, color: set.fog ? INK.beam : INK.mist, weight: '600' });
+        text(ctx, set.name, 24, y + 38, { size: 25, color: INK.brass, weight: '700', font: 'Georgia, serif' });
+        text(ctx, `${set.changes}`, 236, y + 40, { size: 30, color: INK.foam, weight: '900', align: 'right' });
+        text(ctx, 'changes', 236, y + 54, { size: 11, color: INK.mist, weight: '700', align: 'right' });
+        const how = set.fog ? 'sea fog: clear only round the ships' : `${set.light.join(' & ')} · a ship every ${set.stagger}s`;
+        text(ctx, `${how} · ${set.oil} oil`, 24, y + 60, { size: 12, color: set.fog ? INK.beam : INK.mist, weight: '600', maxWidth: 160 });
       });
       game.charts.forEach((chart, i) => {
         const r = cellRect(i);
         const img = thumbs.get(chart.view.id);
         if (img) ctx.drawImage(img, r.x, r.y, r.w, r.h);
+        if (chart.set.fog) {
+          // the fog set's charts wear their fog on the wall too
+          const fog = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+          fog.addColorStop(0, 'rgba(205,214,222,0.85)');
+          fog.addColorStop(1, 'rgba(185,196,206,0.55)');
+          ctx.fillStyle = fog;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+        }
         ctx.lineWidth = hover === i ? 3 : 1.5;
         ctx.strokeStyle = hover === i ? INK.foam : INK.brassDim;
         ctx.strokeRect(r.x, r.y, r.w, r.h);
@@ -75,7 +84,7 @@ export function createChartRoomScreen(game) {
         text(ctx, String(chart.changes.length), r.x + r.w - 12, r.y + 15, { size: 12, align: 'center', color: INK.brass, weight: '800' });
         const stars = game.progress.stars[i] || 0;
         for (let k = 0; k < 3; k++) {
-          text(ctx, '★', r.x + 14 + k * 17, r.y + r.h + 19, { size: 15, align: 'center', color: k < stars ? INK.brass : 'rgba(255,255,255,0.18)' });
+          text(ctx, '★', r.x + 13 + k * 16, r.y + r.h + 14, { size: 13, align: 'center', color: k < stars ? INK.brass : 'rgba(255,255,255,0.18)' });
         }
       });
       buttons.almanac = button(ctx, 'THE STORM ALMANAC', 860, 756, 240, 38, { key: 'A', size: 15 });
