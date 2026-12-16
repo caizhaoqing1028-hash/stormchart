@@ -31,7 +31,7 @@ function ringRadius(change) {
 }
 
 /** Draw all marks on one panel. `map` turns view pixels into screen pixels. */
-export function drawMarks(ctx, marks, now, map, scale, box = null) {
+export function drawMarks(ctx, marks, now, map, scale, box = null, { popups = true } = {}) {
   for (const m of marks.found) {
     const age = now - m.at;
     const p = map(m.change.cx, m.change.cy);
@@ -79,7 +79,7 @@ export function drawMarks(ctx, marks, now, map, scale, box = null) {
     ctx.stroke();
     text(ctx, String(m.number), bx, by + 1, { size: 12, align: 'center', base: 'middle', color: INK.night, weight: '800' });
     // the score and the seconds to spare rise off the find
-    if (m.gainText && age < 3) {
+    if (popups && m.gainText && age < 3) {
       ctx.save();
       ctx.globalAlpha = age > 2.4 ? (3 - age) / 0.6 : 1;
       const tx = box ? Math.max(box.x + 90, Math.min(box.x + box.w - 90, p.x)) : p.x;

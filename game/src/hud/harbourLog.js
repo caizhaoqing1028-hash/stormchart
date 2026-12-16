@@ -19,13 +19,13 @@ export function drawHarbourLog(ctx, hunt, box, { lines = 5 } = {}) {
     const y = box.y + 52 + i * 28;
     const k = KINDS[entry.change.kind];
     drawKindBadge(ctx, entry.change.kind, box.x + 28, y - 5, 11);
-    const tag = entry.result === 'found' ? k.title : 'LOST';
+    const tag = entry.result === 'found' ? k.title : `LOST · ${entry.ship.name}`;
     text(ctx, tag, box.x + 46, y, { size: 14, color: entry.result === 'found' ? k.hue : INK.wreck, weight: '800' });
     const tx = box.x + 52 + textWidth(ctx, tag, 14, '800');
-    const words = entry.result === 'found' ? entry.change.what : `${entry.change.what} — ${entry.ship.name} holed`;
-    text(ctx, words, tx, y, { size: 15, color: entry.result === 'found' ? INK.foam : '#f3a597', weight: '600', maxWidth: box.x + box.w - tx - 12 });
+    const words = entry.change.what;
+    text(ctx, words, tx, y, { size: 15, color: entry.result === 'found' ? INK.foam : '#f3a597', weight: '600', maxWidth: box.x + box.w - tx - 40 });
     if (entry.result === 'lost') {
-      const w = Math.min(textWidth(ctx, words, 15), box.x + box.w - tx - 12);
+      const w = Math.min(textWidth(ctx, words, 15), box.x + box.w - tx - 40);
       ctx.fillStyle = INK.wreck;
       ctx.fillRect(tx, y - 5, w, 2);
     }

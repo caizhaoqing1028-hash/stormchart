@@ -80,7 +80,7 @@ export async function stagePhotograph(game, shot, params) {
     game.screens.chartRoom.pointer('move', 262 + 4 * 82 + 30, 132 + 2 * 104 + 30, -1);
     return null;
   }
-  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 64 : 59));
+  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 87 : 59));
   await game.playChart(index);
   const screen = game.screens.hunt;
   const hunt = screen.hunt;
@@ -99,7 +99,7 @@ export async function stagePhotograph(game, shot, params) {
     times.slice(times.length - need).forEach((t, i) => {
       if (later[i]) finds.push([later[i], t, i % 2 ? LEFT : RIGHT]);
     });
-    sailTo(screen, until, finds, { lampAt: until - 2.5, holdAt: until - 3.5 });
+    sailTo(screen, until, finds, { lampAt: until - 1.2, holdAt: until - 3.5 });
   } else if (shot === 'wreck') {
     // Black Night: two changes lost, the second wreck happening now
     const second = byStrike[1];

@@ -217,7 +217,7 @@ export function createHuntScreen(game) {
     const when = ch.view.light === 'day' ? 'by Day' : ch.view.light === 'dusk' ? 'at Dusk' : 'by Night';
     text(ctx, `“${ch.name} ${when}”`, 252, 30, { size: 24, color: INK.foam, weight: '700', font: 'Georgia, serif', maxWidth: 430 });
     const t = game.totals;
-    text(ctx, `SET ${ch.set.roman} ${ch.set.name.toUpperCase()} · CHART ${ch.number}/12 · ${ch.index + 1} OF ${t.charts} CHARTS, ${t.dealt.toLocaleString('en')} CHANGES, ${t.kinds} KINDS`,
+    text(ctx, `SET ${ch.set.roman} ${ch.set.name.toUpperCase()} · CHART ${ch.index + 1} OF ${t.charts} · ${t.dealt.toLocaleString('en')} CHANGES · ${t.kinds} KINDS`,
       254, 50, { size: 12, color: INK.mist, weight: '700', maxWidth: 440 });
     // wrecks: three hull tokens, filled red as ships are holed
     text(ctx, `WRECKS ${h.wrecks}/${WRECKS_TO_CLOSE}`, 760, 24, { size: 12, color: h.wrecks ? INK.wreck : INK.mist, weight: '800', align: 'center' });
@@ -246,7 +246,10 @@ export function createHuntScreen(game) {
     ctx.beginPath();
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
+    // the same colour grade on both panels: a little more contrast and colour than the raw render
+    ctx.filter = 'contrast(1.12) saturate(1.22) brightness(0.97)';
     ctx.drawImage(picture, box.x, box.y, box.w, box.h);
+    ctx.filter = 'none';
     const lit = beamAlive(s.beam, s.hunt.now, isOpen(s.hunt));
     if (hasFog(s.hunt.chart)) {
       drawSeaFog(ctx, box, s.hunt.ships, s.hunt.now, map, k, lit ? [{ x: s.beam.x, y: s.beam.y, r: 130 }] : []);
@@ -256,15 +259,34 @@ export function createHuntScreen(game) {
     if (lit) {
       drawBeam(ctx, s.beam, s.hunt.now, map, k, lampPoint(box), box);
     }
-    drawMarks(ctx, s.marks, s.hunt.now, map, k, box);
+    drawMarks(ctx, s.marks, s.hunt.now, map, k, box, { popups: isTonight });
+    if (isTonight) drawFleetRulePlate(ctx, box);
     ctx.restore();
     ctx.lineWidth = 3;
     ctx.strokeStyle = isTonight ? '#7fb8d0' : INK.brass;
     ctx.strokeRect(box.x - 1.5, box.y - 1.5, box.w + 3, box.h + 3);
     // the panel's name on the strip just under it, so nothing in the picture is covered
     const colour = isTonight ? '#a9dcef' : INK.brass;
-    text(ctx, label, box.x + 2, box.y + box.h + 17, { size: 15, color: colour, weight: '900' });
-    text(ctx, sub, box.x + box.w, box.y + box.h + 17, { size: 13, color: INK.mist, weight: '600', align: 'right' });
+    text(ctx, label, box.x + 2, box.y + box.h + 19, { size: 19, color: colour, weight: '900', font: 'Georgia, serif' });
+    text(ctx, sub, box.x + box.w, box.y + box.h + 18, { size: 14, color: INK.mist, weight: '600', align: 'right' });
+  }
+
+  /** The core rule, on TONIGHT itself: what the ships do and how soon the next one strikes. */
+  function drawFleetRulePlate(ctx, box) {
+    const h = s.hunt;
+    let next = null;
+    for (const ship of h.ships) {
+      if (h.now < ship.depart) continue;
+      const t = nextStrikeIn(ship, h.now, isOpen(h));
+      if (t !== null && (!next || t < next.t)) next = { t, ship };
+    }
+    const w = 372;
+    const x = box.x + box.w - w - 10;
+    const y = box.y + 10;
+    panel(ctx, x, y, w, 52, { fill: 'rgba(8,18,28,0.86)', stroke: INK.brass, r: 10 });
+    text(ctx, 'SHIPS STRIKE WHAT YOU HAVEN’T CHARTED', x + w / 2, y + 22, { size: 16, align: 'center', color: INK.brass, weight: '900' });
+    const sub = next ? `next strike: ${next.ship.name} in ${Math.max(0, Math.ceil(next.t))}s · a struck change is lost` : 'a change a ship sails past uncharted is lost';
+    text(ctx, sub, x + w / 2, y + 42, { size: 13, align: 'center', color: next && next.t <= DANGER_SECONDS ? '#ff9a84' : INK.foam, weight: '700' });
   }
 
   function drawFirstChartTip(ctx, h) {
