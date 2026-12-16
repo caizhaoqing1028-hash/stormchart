@@ -1,0 +1,4 @@
+art/out/
+art/__pycache__/
+out/
+*.pyc
