@@ -21,12 +21,14 @@ function clickChange(screen, change, box) {
 }
 
 /** Run the hunt screen to time `until`, charting `finds` ([change, atSeconds, panel]) on the way. */
-function sailTo(screen, until, finds, { lampAt = null, missAt = null } = {}) {
+function sailTo(screen, until, finds, { lampAt = null, missAt = null, stopWhen = null } = {}) {
   const step = 1 / 30;
   const todo = [...finds].sort((a, b) => a[1] - b[1]);
   let lampDone = false;
   let missDone = false;
-  while (screen.hunt.now < until) {
+  let stopAt = null;
+  while (screen.hunt.now < until && (stopAt === null || screen.hunt.now < stopAt)) {
+    if (stopAt === null && stopWhen && stopWhen(screen.hunt)) stopAt = screen.hunt.now + 0.35;
     while (todo.length && todo[0][1] <= screen.hunt.now) {
       const [c, , box] = todo.shift();
       clickChange(screen, c, box);
@@ -57,6 +59,11 @@ function pilotRun(chart, skill) {
 
 export async function stagePhotograph(game, shot, params) {
   if (shot === 'almanac') return game.go('almanac');
+  if (shot === 'result') {
+    // the pilot runs a chart through to its end, a little late on some changes
+    const chart = game.charts[Number(params.get('chart') ?? 30)];
+    return game.go('result', { result: pilotRun(chart, -6) });
+  }
   if (shot === 'room') {
     // the pilot has sailed the first two sets and part of the third
     game.progress.stars = {};
@@ -68,7 +75,7 @@ export async function stagePhotograph(game, shot, params) {
     game.screens.chartRoom.pointer('move', 262 + 4 * 82 + 30, 132 + 2 * 104 + 30, -1);
     return null;
   }
-  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 63 : 40));
+  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 87 : 52));
   await game.playChart(index);
   const screen = game.screens.hunt;
   const hunt = screen.hunt;
@@ -83,9 +90,9 @@ export async function stagePhotograph(game, shot, params) {
   } else if (shot === 'wreck') {
     // Black Night: two changes lost, the second wreck happening now
     const second = byStrike[1];
-    const until = strikes.get(second.id) + 0.25;
+    const until = strikes.get(second.id) + 1;
     const finds = byStrike.slice(2, 6).map((c, i) => [c, 4 + i * 5, i % 2 ? RIGHT : LEFT]);
-    sailTo(screen, until, finds, { missAt: { t: until - 6, x: RIGHT.x + 120, y: RIGHT.y + 90 } });
+    sailTo(screen, until, finds, { missAt: { t: 3, x: RIGHT.x + 120, y: RIGHT.y + 90 }, stopWhen: (h) => h.wrecks >= 2 });
   }
   if (params.has('mx')) screen.pointer('move', Number(params.get('mx')), Number(params.get('my')), -1);
   if (params.get('loupe')) screen.state.loupe = true;

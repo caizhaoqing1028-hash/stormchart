@@ -412,6 +412,50 @@ def kayak(name, loc, rot, mat):
     return root
 
 
+def lobster_pots(name, loc, rot, n=3):
+    """A little heap of lobster pots: drum cages with a rope ring each."""
+    root = K.empty(name, loc)
+    root.rotation_euler.z = rot
+    members = []
+    spots = [(0, 0, 0), (0.24, 0.02, 0), (0.12, 0.0, 0.17), (0.36, 0.2, 0)]
+    for i in range(n):
+        x, y, z = spots[i]
+        pot = K.cyl(f'{name}_pot{i}', 0.1, 0.1, 0.16, M('net_blue') if i % 2 else M('net'), root, loc=(x, y, z), seg=10)
+        pot.rotation_euler.x = math.pi / 2
+        pot.location.z += 0.1
+        members.append(pot)
+    root['kinds'] = 'count,missing,colour'
+    return root, members
+
+
+def chapel(name, loc, rng):
+    """The harbour chapel on the hill: nave, bell tower, spire and a round window."""
+    root = K.empty(name, loc)
+    K.box(name + '_nave', 1.4, 2.2, 1.2, M('white_paint'), root, bevel=0.02)
+    K.prism_roof(name + '_roof', 2.2, 1.4, 0.7, 0.1, M('chapel_roof'), root, loc=(0, 0, 1.2)).rotation_euler.z = math.pi / 2
+    K.box(name + '_tower', 0.7, 0.7, 2.2, M('white_paint'), root, loc=(0, -1.25, 0), bevel=0.02)
+    spire = K.cyl(name + '_spire', 0.5, 0.0, 1.1, M('chapel_roof'), root, loc=(0, -1.25, 2.2), seg=4)
+    spire.rotation_euler.z = math.pi / 4
+    bell = K.sphere(name + '_bell', 0.12, M('brass'), root, loc=(0, -1.61, 1.75), sub=2)
+    clock = K.cyl(name + '_clock', 0.17, 0.17, 0.04, M('flag_blue'), root, loc=(0, -1.6, 1.4), seg=20)
+    clock.rotation_euler.x = math.pi / 2
+    root['kinds'] = ''
+    return root, bell, clock
+
+
+def handcart(name, loc, rot, mat):
+    root = K.empty(name, loc)
+    root.rotation_euler.z = rot
+    K.box(name + '_bed', 0.6, 0.36, 0.14, mat, root, loc=(0, 0, 0.16))
+    for s in (-1, 1):
+        w = K.cyl(f'{name}_wheel{s}', 0.13, 0.13, 0.04, M('wood_dark'), root, loc=(0, s * 0.2, 0.13), seg=14)
+        w.rotation_euler.x = math.pi / 2
+    K.box(name + '_handle', 0.5, 0.03, 0.03, M('wood'), root, loc=(0.5, 0, 0.3))
+    K.box(name + '_sack', 0.22, 0.18, 0.14, M('sack'), root, loc=(-0.1, 0, 0.3), bevel=0.04)
+    root['kinds'] = 'missing,moved,turned,colour'
+    return root
+
+
 def sign_board(name, loc, rot, mat, parent=None):
     root = K.empty(name, loc, parent)
     root.rotation_euler.z = rot

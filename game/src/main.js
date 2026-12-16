@@ -6,7 +6,7 @@ import { createChartRoomScreen } from './screens/chartRoomScreen.js';
 import { createAlmanacScreen } from './screens/almanacScreen.js';
 import { createResultScreen } from './screens/resultScreen.js';
 import { createTitleScreen } from './screens/titleScreen.js';
-import { buildVoyage } from './charts/chartDeck.js';
+import { buildVoyage, voyageTotals } from './charts/chartDeck.js';
 import { loadProgress, recordChart } from './save/voyageProgress.js';
 import { starsFor } from './hunt/huntRules.js';
 import { stagePhotograph } from './shots/stagedPhotographs.js';
@@ -36,6 +36,7 @@ const game = {
   },
 };
 
+game.totals = voyageTotals(game.charts, game.views);
 game.screens.title = createTitleScreen(game);
 game.screens.chartRoom = createChartRoomScreen(game);
 game.screens.almanac = createAlmanacScreen(game);
@@ -69,13 +70,14 @@ window.addEventListener('keyup', (e) => game.current?.key(e, false));
 let last = performance.now();
 let frozen = false;
 function frame(t) {
+  requestAnimationFrame(frame);
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;
-  if (game.current) {
-    if (!frozen) game.current.update(dt);
-    game.current.draw(ctx);
-  }
-  requestAnimationFrame(frame);
+  const screen = game.current;
+  if (!screen) return;
+  if (!frozen) screen.update(dt);
+  // update may have sailed on to another screen; draw only the one still showing
+  if (game.current === screen) screen.draw(ctx);
 }
 
 const params = new URLSearchParams(location.search);

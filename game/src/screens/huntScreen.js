@@ -5,7 +5,7 @@
 import { INK, text, panel, button, inside, formatClock } from '../core/drawKit.js';
 import { paintChartAndTonight } from '../charts/tonightFromPatches.js';
 import { startHunt, sightAt, tickHunt, lightTheLamp, isOpen, countState, WRECKS_TO_CLOSE, FALSE_SIGHTING_SURGE } from '../hunt/huntRules.js';
-import { drawCourses, openHazardsAhead } from '../ships/shipsOnCourse.js';
+import { drawCourses, openHazardsAhead, nextStrikeIn, DANGER_SECONDS } from '../ships/shipsOnCourse.js';
 import { aimBeam, beamAlive, drawBeam, drawBeamLabel } from '../hints/lighthouseBeam.js';
 import { createMarks, markFound, markLost, markMiss, drawMarks, pruneMarks } from '../feel/buoyMark.js';
 import * as sound from '../feel/harbourSounds.js';
@@ -60,7 +60,7 @@ export function createHuntScreen(game) {
   function handleEvent(ev) {
     const now = s.hunt.now;
     if (ev.type === 'found') {
-      markFound(s.marks, ev.change, now, s.hunt.order.length);
+      markFound(s.marks, ev.change, now, s.hunt.order.length, `+${ev.gain} · ${Math.max(0, Math.floor(ev.margin))}s to spare`);
       sound.bellForFind(ev.chain);
       const k = KINDS[ev.change.kind];
       const chain = ev.chain > 1 ? `  ·  CHAIN ×${Math.min(ev.chain, 4)}` : '';
@@ -126,6 +126,8 @@ export function createHuntScreen(game) {
     update(dt) {
       if (!s.ready || s.paused) return;
       if (s.hunt.over) {
+        // the last change charted by hand ends the hunt as surely as the last ship docking
+        if (s.endAt === null) handleEvent({ type: s.hunt.closed ? 'closed' : 'safe' });
         s.hunt.now += dt;
         if (s.endAt !== null && s.hunt.now >= s.endAt) game.finishChart(s.hunt);
         return;
@@ -134,7 +136,17 @@ export function createHuntScreen(game) {
       for (const ship of s.hunt.ships) {
         if (s.hunt.now >= ship.depart && !s.shipSailed.has(ship)) {
           s.shipSailed.add(ship);
-          if (ship.depart > 0.5) sound.foghorn();
+          sound.foghorn();
+          pushBanner(s.banners, s.hunt.now, `${ship.name} SAILS`, `up the ${ship.courseName} course — chart what lies ahead of her`, ship.colour);
+        }
+        // a tick each second while a ship closes on an uncharted change
+        const strike = nextStrikeIn(ship, s.hunt.now, isOpen(s.hunt));
+        if (strike !== null && strike <= DANGER_SECONDS && s.hunt.now >= ship.depart) {
+          const sec = Math.ceil(strike);
+          if (ship.lastTick !== sec) {
+            ship.lastTick = sec;
+            sound.tick();
+          }
         }
       }
       pruneMarks(s.marks, s.hunt.now);
@@ -185,10 +197,12 @@ export function createHuntScreen(game) {
     const h = s.hunt;
     const ch = h.chart;
     text(ctx, 'STORMCHART', 18, 38, { size: 30, color: INK.brass, weight: '700', font: 'Georgia, serif' });
-    text(ctx, `SET ${ch.set.roman} · ${ch.set.name.toUpperCase()} · CHART ${ch.number} OF 12`, 262, 26, { size: 13, color: INK.mist, weight: '700' });
-    text(ctx, `${ch.name}, ${ch.view.light === 'day' ? 'by day' : ch.view.light === 'dusk' ? 'at dusk' : 'by night'} — ${ch.changes.length} storm changes`, 262, 48, { size: 18, color: INK.foam, weight: '700' });
+    text(ctx, `SET ${ch.set.roman} · ${ch.set.name.toUpperCase()} · CHART ${ch.number} OF 12 · VOYAGE CHART ${ch.index + 1} OF ${game.charts.length}`, 262, 26,
+      { size: 13, color: INK.mist, weight: '700' });
+    text(ctx, `${ch.name} ${ch.view.light === 'day' ? 'by day' : ch.view.light === 'dusk' ? 'at dusk' : 'by night'}: chart ${ch.changes.length} storm changes before the ships hit them`, 262, 48,
+      { size: 18, color: INK.foam, weight: '700', maxWidth: 420 });
     // wrecks: three hull tokens, filled red as ships are holed
-    text(ctx, 'WRECKS', 760, 24, { size: 12, color: INK.mist, weight: '800', align: 'center' });
+    text(ctx, `WRECKS ${h.wrecks}/${WRECKS_TO_CLOSE}`, 760, 24, { size: 12, color: h.wrecks ? INK.wreck : INK.mist, weight: '800', align: 'center' });
     for (let i = 0; i < WRECKS_TO_CLOSE; i++) {
       const x = 720 + i * 40;
       const hit = i < h.wrecks;
@@ -200,7 +214,8 @@ export function createHuntScreen(game) {
       ctx.fill();
       ctx.stroke();
     }
-    text(ctx, `SCORE ${h.score}`, 960, 44, { size: 20, color: INK.foam, weight: '800', align: 'right' });
+    text(ctx, `SCORE ${h.score}`, 990, 34, { size: 20, color: INK.foam, weight: '800', align: 'right' });
+    text(ctx, sound.isMuted() ? 'SOUND OFF · M' : '♪ BELL · FOGHORN · TIMBER  M', 990, 54, { size: 11, color: INK.mist, weight: '700', align: 'right' });
     const last = Math.max(...h.ships.map((sh) => sh.depart + sh.sail)) - h.now;
     text(ctx, 'LAST SHIP DOCKS IN', 1262, 22, { size: 12, color: INK.mist, weight: '800', align: 'right' });
     text(ctx, formatClock(last), 1262, 56, { size: 36, color: last < 20 ? INK.signal : INK.foam, weight: '800', align: 'right' });
@@ -215,7 +230,7 @@ export function createHuntScreen(game) {
     ctx.clip();
     ctx.drawImage(picture, box.x, box.y, box.w, box.h);
     // courses on both panels, ships only on TONIGHT
-    drawCourses(ctx, s.hunt.ships, s.hunt.now, map, k, { showShips: isTonight });
+    drawCourses(ctx, s.hunt.ships, s.hunt.now, map, k, { showShips: isTonight, isOpen: isOpen(s.hunt) });
     if (beamAlive(s.beam, s.hunt.now, isOpen(s.hunt))) {
       const pool = drawBeam(ctx, s.beam, s.hunt.now, map, k, lampPoint(box), box);
       if (isTonight) drawBeamLabel(ctx, s.beam, pool, s.hunt.now);
@@ -230,6 +245,14 @@ export function createHuntScreen(game) {
     panel(ctx, box.x + box.w / 2 - tw / 2, box.y + box.h - 16, tw, 30, { fill: 'rgba(8,18,28,0.95)', stroke: isTonight ? '#7fb8d0' : INK.brass, r: 6 });
     text(ctx, label, box.x + box.w / 2 - tw / 2 + 14, box.y + box.h + 5, { size: 16, color: isTonight ? '#a9dcef' : INK.brass, weight: '800' });
     text(ctx, sub, box.x + box.w / 2 + tw / 2 - 12, box.y + box.h + 5, { size: 12, color: INK.mist, weight: '600', align: 'right' });
+  }
+
+  function drawFirstChartTip(ctx, h) {
+    const ship = h.ships[0];
+    panel(ctx, RIGHT.x + 40, RIGHT.y + RIGHT.h - 110, RIGHT.w - 80, 78, { fill: 'rgba(8,18,28,0.92)', stroke: ship.colour });
+    text(ctx, `${ship.name} sails first, up the ${ship.courseName} course.`, RIGHT.x + 60, RIGHT.y + RIGHT.h - 82, { size: 17, color: INK.foam, weight: '800' });
+    text(ctx, 'Compare the two pictures along her lit course and click what changed —', RIGHT.x + 60, RIGHT.y + RIGHT.h - 60, { size: 14, color: INK.mist, weight: '600' });
+    text(ctx, 'anything she passes uncharted wrecks her.', RIGHT.x + 60, RIGHT.y + RIGHT.h - 42, { size: 14, color: INK.mist, weight: '600' });
   }
 
   function drawLoupe(ctx) {
@@ -260,6 +283,10 @@ export function createHuntScreen(game) {
     drawHarbourLog(ctx, h, { x: 16, y: 548, w: 500, h: 244 }, { lines: 5 });
     drawChangeSlots(ctx, h, 26, 744, Math.min(30, Math.floor(480 / h.chart.changes.length) - 4));
     drawRemainingCounter(ctx, h, { x: 528, y: 548, w: 236, h: 244 }, h.now);
+    const t = game.totals;
+    text(ctx, `VOYAGE · ${t.charts} CHARTS`, 646, 752, { size: 12, align: 'center', color: INK.brassDim, weight: '800' });
+    text(ctx, `${t.dealt.toLocaleString('en')} changes · ${t.kinds} kinds`, 646, 772, { size: 13, align: 'center', color: INK.mist, weight: '700' });
+    if (h.chart.index === 0 && h.now < h.ships[0].depart + 4) drawFirstChartTip(ctx, h);
     // the fleet board
     panel(ctx, 776, 548, 488, 182);
     text(ctx, 'THE FLEET', 792, 572, { size: 15, color: INK.brass, weight: '800' });
@@ -278,8 +305,14 @@ export function createHuntScreen(game) {
       ctx.fillStyle = ship.colour;
       ctx.fillRect(966, y + 6, 150 * ship.progress, 10);
       text(ctx, status, 966, y + 34, { size: 13, color: INK.foam, weight: '700' });
-      text(ctx, ahead ? `${ahead} uncharted ahead` : ship.strikes ? `holed ×${ship.strikes}` : 'clear water', 1252, y + 22,
-        { size: 15, align: 'right', color: ahead ? INK.signal : ship.strikes ? INK.wreck : INK.safe, weight: '800' });
+      const strike = nextStrikeIn(ship, h.now, isOpen(h));
+      const danger = strike !== null && strike <= DANGER_SECONDS && h.now >= ship.depart;
+      if (danger) {
+        text(ctx, `STRIKES IN ${Math.ceil(strike)}s`, 1252, y + 22, { size: 18, align: 'right', color: Math.sin(h.now * 12) > 0 ? INK.wreck : INK.foam, weight: '900' });
+      } else {
+        text(ctx, ahead ? `${ahead} uncharted ahead` : ship.strikes ? `holed ×${ship.strikes}` : 'clear water', 1252, y + 22,
+          { size: 15, align: 'right', color: ahead ? INK.signal : ship.strikes ? INK.wreck : INK.safe, weight: '800' });
+      }
     });
     // tools
     const oilPips = '●'.repeat(h.oil) + '○'.repeat(Math.max(0, h.chart.set.oil - h.oil));

@@ -9,8 +9,8 @@ export function createMarks() {
   return { found: [], lost: [], misses: [], spray: [] };
 }
 
-export function markFound(marks, change, now, number) {
-  marks.found.push({ change, at: now, number });
+export function markFound(marks, change, now, number, gainText = '') {
+  marks.found.push({ change, at: now, number, gainText });
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2 + Math.random() * 0.3;
     const v = 60 + Math.random() * 90;
@@ -78,6 +78,13 @@ export function drawMarks(ctx, marks, now, map, scale) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
     text(ctx, String(m.number), bx, by + 1, { size: 12, align: 'center', base: 'middle', color: INK.night, weight: '800' });
+    // the score and the seconds to spare rise off the find
+    if (m.gainText && age < 2.2) {
+      ctx.save();
+      ctx.globalAlpha = age > 1.6 ? (2.2 - age) / 0.6 : 1;
+      text(ctx, m.gainText, p.x, p.y - r - 10 - age * 22, { size: 17, align: 'center', color: INK.brass, weight: '900', shadow: true });
+      ctx.restore();
+    }
   }
   for (const m of marks.lost) {
     const age = now - m.at;

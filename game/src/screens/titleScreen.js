@@ -47,15 +47,16 @@ export function createTitleScreen(game) {
       text(ctx, 'Chart every change before the ships come in.', 74, 288, { size: 28, color: INK.foam, weight: '700' });
       const t = voyageTotals(game.charts, game.views);
       const lines = [
-        ['THE CHART', 'is the harbour as it was. TONIGHT is the harbour now.'],
-        ['SHIPS', 'sail in along their courses. Any change a ship passes uncharted wrecks her and is lost for good.'],
-        ['THREE WRECKS', 'and the harbour master closes the port.'],
-        ['THE LIGHTHOUSE', 'burns lamp oil to light the change in most danger.'],
+        ['THE CHART', 'is the harbour before the storm; TONIGHT is after it.'],
+        ['SHIPS', 'sail in on drawn courses: a change they pass uncharted wrecks them.'],
+        ['A WRECKED CHANGE', 'is lost for good. Three wrecks close the harbour.'],
+        ['THE LIGHTHOUSE', 'burns oil to light the change in most danger.'],
       ];
-      panel(ctx, 70, 318, 640, 176);
+      panel(ctx, 70, 318, 660, 176);
       lines.forEach(([a, b], i) => {
         text(ctx, a, 90, 352 + i * 38, { size: 17, color: INK.brass, weight: '900' });
-        text(ctx, b, 90 + 12 + ctx.measureText(a).width, 352 + i * 38, { size: 16, color: INK.foam, weight: '600', maxWidth: 600 - ctx.measureText(a).width });
+        const w = ctx.measureText(a).width;
+        text(ctx, b, 100 + w, 352 + i * 38, { size: 17, color: INK.foam, weight: '600', maxWidth: 620 - w });
       });
       text(ctx, `${t.charts} charts · ${t.views} harbour views · ${t.dealt.toLocaleString('en')} changes · ${t.kinds} kinds of change`, 74, 528,
         { size: 18, color: INK.mist, weight: '700' });

@@ -112,6 +112,9 @@ def palette(theme, light):
         'shutter_blue': K.mat_flat('shutter_blue', (0.12, 0.3, 0.55), rough=0.6),
         'shutter_green': K.mat_flat('shutter_green', (0.12, 0.4, 0.25), rough=0.6),
         'moss': K.mat_noisy('moss', (0.22, 0.32, 0.12), (0.3, 0.28, 0.2), 9, bump=0.5),
+        'chapel_roof': K.mat_bricks('chapel_roof', (0.2, 0.24, 0.3), (0.16, 0.2, 0.25), (0.1, 0.1, 0.12), scale=9, row_h=0.15, brick_w=0.3),
+        'brass': K.mat_flat('brass', (0.8, 0.6, 0.2), rough=0.3, metal=0.9),
+        'sack': K.mat_noisy('sack', (0.72, 0.62, 0.42), (0.6, 0.5, 0.32), 25),
     }
     hulls = [K.mat_flat('hull_blue', (0.05, 0.16, 0.42), rough=0.35), K.mat_flat('hull_red', (0.6, 0.08, 0.05), rough=0.35),
              K.mat_flat('hull_green', (0.06, 0.32, 0.2), rough=0.35), K.mat_flat('hull_white', (0.85, 0.85, 0.82), rough=0.35),
@@ -389,6 +392,30 @@ def build(theme='cove', light='day', seed=1):
         PR.barrel(f'quay_barrel{k}', (6.4 + k * 0.38, 3.4, Q), pal['barrel'])
     lb = PR.lamp_post('lamp_r', (4.9, -1.8, Q), pal['lamp_glass'], pal['lamp_dark'], on=light != 'day')
 
+    # --- more life: pots on the pier, a chapel on the hill, a cart, boats along the quay, more folk
+    lp_root, pots = PR.lobster_pots('pots', (-0.75, 0.2, Q), 0.3, n=3)
+    prop(lp_root, 'the lobster pots on the pier', 'count,missing,colour', members=pots[:1], alt={'colour': 'net_blue'})
+    ch_root, bell, clock = PR.chapel('chapel', (rng.uniform(-2.5, 2.5), 11.8, 1.6), rng)
+    meta['props'].append({'obj': clock.name, 'noun': "the chapel clock's face", 'kinds': 'colour', 'members': [], 'alt': {'colour': 'flag_red'}})
+    meta['props'].append({'obj': bell.name, 'noun': 'the chapel bell', 'kinds': 'missing', 'members': [], 'alt': {}})
+    hc = PR.handcart('cart', (3.2, 4.95, Q), 0.4, pal['hulls'][1])
+    prop(hc, 'the handcart', 'missing,moved,turned,colour', alt={'colour': 'hull_blue'})
+    for k, (bx, by, rot, hull) in enumerate(((-3.9, 3.0, 0.15, 3), (3.4, 3.15, -0.1, 4), (-4.6, -0.8, 1.2, 0))):
+        rbq = PR.rowboat(f'quayboat{k}', (bx, by, 0.0), rot, pal['hulls'][hull])
+        if k == 1:
+            prop(rbq, 'the rowing boat by the steps', 'missing,moved,turned,colour', members=[rbq.children[0]], alt={'colour': 'hull_red'})
+    more = [((2.8, 4.65, Q), 3.6, 'coat_yellow', 'the child by the handcart', 'coat_navy', 0.48),
+            ((6.6, 2.2, Q), 1.4, 'coat_green', 'the fishwife at the stall', 'coat_red', 0.6),
+            ((-0.45, -1.5, Q), -0.4, 'coat_red', 'the angler at the end of the pier', 'coat_yellow', 0.6)]
+    for k, (loc, rot, coat, noun, alt_coat, hgt) in enumerate(more):
+        pr, body = PR.person(f'morefolk{k}', loc, rot, pal[coat], rng, hat=pal['coat_navy'] if k == 2 else None, height=hgt)
+        prop(pr, noun, 'missing,colour,moved', members=[body], alt={'colour': alt_coat})
+    for k in range(3):
+        hs = houses[(k * 3 + 1) % len(houses)][0]
+        rg = PR.gull(f'roofgull{k}', (hs.location.x + rng.uniform(-0.3, 0.3), hs.location.y + 0.1, Q + 2.5), rng.uniform(0, 6.28), pal['gull'])
+        if k == 0:
+            prop(rg, 'the gull on a roof', 'missing,moved,extra')
+
     # gulls
     for k in range(5):
         g = PR.gull(f'gull{k}', (rng.uniform(-5, 5), rng.uniform(0, 6), rng.uniform(3.0, 4.5)), rng.uniform(0, 6.28), pal['gull'])
@@ -415,7 +442,7 @@ def build(theme='cove', light='day', seed=1):
 
     # --- camera
     cam = bpy.data.cameras.new('cam')
-    cam.lens = 31
+    cam.lens = 33
     cob = bpy.data.objects.new('cam', cam)
     scene.collection.objects.link(cob)
     sx = -1 if mirrored else 1

@@ -5,12 +5,14 @@
 import { seededRandom, shuffleInPlace, hashText } from '../core/seededRandom.js';
 
 export const SETS = [
-  { name: 'Calm Water', roman: 'I', changes: 5, light: ['day'], sail: 58, stagger: 30, oil: 3, smallest: 0.45 },
-  { name: 'Fresh Breeze', roman: 'II', changes: 6, light: ['day'], sail: 56, stagger: 28, oil: 3, smallest: 0.3 },
-  { name: 'Squall', roman: 'III', changes: 8, light: ['day', 'dusk'], sail: 60, stagger: 28, oil: 2, smallest: 0.18 },
-  { name: 'Gale', roman: 'IV', changes: 9, light: ['dusk'], sail: 60, stagger: 27, oil: 2, smallest: 0.1 },
-  { name: 'Storm', roman: 'V', changes: 10, light: ['dusk', 'night'], sail: 62, stagger: 26, oil: 1, smallest: 0.0 },
-  { name: 'Black Night', roman: 'VI', changes: 12, light: ['night'], sail: 66, stagger: 26, oil: 1, smallest: 0.0 },
+  { name: 'Calm Water', roman: 'I', changes: 5, light: ['day'], sail: 58, stagger: 30, first: 12, oil: 3, smallest: 0.5 },
+  { name: 'Fresh Breeze', roman: 'II', changes: 6, light: ['day'], sail: 56, stagger: 28, first: 10, oil: 3, smallest: 0.38 },
+  { name: 'Squall', roman: 'III', changes: 7, light: ['day', 'dusk'], sail: 58, stagger: 28, first: 9, oil: 2, smallest: 0.28 },
+  { name: 'Gale', roman: 'IV', changes: 8, light: ['dusk'], sail: 60, stagger: 27, first: 8, oil: 2, smallest: 0.2 },
+  { name: 'Storm', roman: 'V', changes: 9, light: ['dusk', 'day'], sail: 60, stagger: 26, first: 7, oil: 2, smallest: 0.12 },
+  { name: 'Fog', roman: 'VI', changes: 10, light: ['dusk', 'night'], sail: 62, stagger: 26, first: 6, oil: 1, smallest: 0.06 },
+  { name: 'Hurricane', roman: 'VII', changes: 11, light: ['night', 'dusk'], sail: 64, stagger: 25, first: 5, oil: 1, smallest: 0.0 },
+  { name: 'Black Night', roman: 'VIII', changes: 12, light: ['night'], sail: 66, stagger: 25, first: 5, oil: 1, smallest: 0.0 },
 ];
 export const CHARTS_PER_SET = 12;
 

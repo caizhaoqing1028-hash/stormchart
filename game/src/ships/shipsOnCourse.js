@@ -73,7 +73,7 @@ export function planShips(chart) {
     colour: SHIP_COLOURS[k % SHIP_COLOURS.length],
     course: courses[ci],
     courseName: chart.view.routes[ci].name,
-    depart: k * chart.set.stagger,
+    depart: chart.set.first + k * chart.set.stagger,
     sail: chart.set.sail,
     progress: 0,
     strikes: 0,
@@ -150,8 +150,16 @@ export function mostUrgent(ships, now, isOpen) {
 
 // ---------------------------------------------------------------- drawing
 
+/** Seconds until this ship reaches her next uncharted change, or null if her water is clear. */
+export function nextStrikeIn(ship, now, isOpen) {
+  const h = ship.hazards.find((x) => !x.done && isOpen(x.change));
+  return h ? secondsUntil(ship, now, h.at) : null;
+}
+
+export const DANGER_SECONDS = 5;
+
 /** Draw the courses and the ships onto a panel; `map(x, y)` turns view pixels into screen pixels. */
-export function drawCourses(ctx, ships, now, map, scale, { showShips = true } = {}) {
+export function drawCourses(ctx, ships, now, map, scale, { showShips = true, isOpen = () => true } = {}) {
   for (const ship of ships) {
     if (ship.docked && ship.strikes === 0 && now > ship.depart + ship.sail + 4) continue;
     const c = ship.course;
@@ -171,8 +179,12 @@ export function drawCourses(ctx, ships, now, map, scale, { showShips = true } = 
     const s0 = ship.progress;
     const s1 = Math.min(1, s0 + LOOKAHEAD / ship.sail);
     if (now >= ship.depart - 6 && !ship.docked) {
-      ctx.lineWidth = 7 * scale + 3;
-      ctx.strokeStyle = hexA(ship.colour, 0.5);
+      // within a few seconds of an uncharted change her course throbs red
+      const strike = nextStrikeIn(ship, now, isOpen);
+      const danger = strike !== null && strike <= DANGER_SECONDS && now >= ship.depart;
+      const throb = 0.55 + 0.35 * Math.sin(now * 12);
+      ctx.lineWidth = (danger ? 10 : 7) * scale + 3;
+      ctx.strokeStyle = danger ? `rgba(255,70,50,${throb})` : hexA(ship.colour, 0.5);
       ctx.lineCap = 'round';
       ctx.beginPath();
       for (let k = 0; k <= 12; k++) {

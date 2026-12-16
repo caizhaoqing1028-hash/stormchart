@@ -7,9 +7,9 @@ import { loadImage, chartSrc } from '../charts/tonightFromPatches.js';
 import { totalStars } from '../save/voyageProgress.js';
 
 const GRID_X = 262;
-const GRID_Y = 132;
+const GRID_Y = 112;
 const CELL_W = 82;
-const CELL_H = 104;
+const CELL_H = 79;
 const THUMB_W = 76;
 const THUMB_H = 57;
 
@@ -57,10 +57,10 @@ export function createChartRoomScreen(game) {
       text(ctx, 'each set down the wall: more changes, smaller and darker, less time for each, less lamp oil', 1256, 92, { size: 14, color: INK.mist, weight: '500', align: 'right' });
       SETS.forEach((set, si) => {
         const y = GRID_Y + si * CELL_H;
-        text(ctx, `SET ${set.roman}`, 24, y + 14, { size: 13, color: INK.mist, weight: '800' });
-        text(ctx, set.name, 24, y + 40, { size: 25, color: INK.brass, weight: '700', font: 'Georgia, serif' });
-        text(ctx, `${set.changes} changes a chart`, 24, y + 62, { size: 15, color: INK.foam, weight: '700' });
-        text(ctx, `${set.light.join(' & ')} · ${set.oil} lamp oil`, 24, y + 80, { size: 13, color: INK.mist, weight: '600' });
+        text(ctx, `SET ${set.roman}`, 24, y + 12, { size: 12, color: INK.mist, weight: '800' });
+        text(ctx, set.name, 24, y + 36, { size: 24, color: INK.brass, weight: '700', font: 'Georgia, serif' });
+        text(ctx, `${set.changes} changes a chart`, 150 + (set.name.length > 10 ? 40 : 0), y + 34, { size: 13, color: INK.foam, weight: '700' });
+        text(ctx, `${set.light.join(' & ')} · ${set.oil} lamp oil · ships every ${set.stagger}s`, 24, y + 56, { size: 12, color: INK.mist, weight: '600' });
       });
       game.charts.forEach((chart, i) => {
         const r = cellRect(i);
@@ -77,12 +77,12 @@ export function createChartRoomScreen(game) {
           text(ctx, '★', r.x + 14 + k * 17, r.y + r.h + 19, { size: 15, align: 'center', color: k < stars ? INK.brass : 'rgba(255,255,255,0.18)' });
         }
       });
-      buttons.almanac = button(ctx, 'THE STORM ALMANAC', 860, 748, 240, 40, { key: 'A', size: 15 });
-      buttons.title = button(ctx, 'HARBOUR', 1112, 748, 150, 40, { key: 'Esc', size: 15 });
+      buttons.almanac = button(ctx, 'THE STORM ALMANAC', 860, 756, 240, 38, { key: 'A', size: 15 });
+      buttons.title = button(ctx, 'HARBOUR', 1112, 756, 150, 38, { key: 'Esc', size: 15 });
       if (hover >= 0) {
         const c = game.charts[hover];
-        panel(ctx, 24, 748, 820, 40);
-        text(ctx, `${c.name} · Set ${c.set.roman} chart ${c.number} · ${c.changes.length} changes · ${c.view.routes.length} ships · ${c.set.oil} oil — click to sail`, 40, 774,
+        panel(ctx, 24, 756, 820, 38);
+        text(ctx, `${c.name} · Set ${c.set.roman} chart ${c.number} · ${c.changes.length} changes · ${c.view.routes.length} ships · ${c.set.oil} oil — click to sail`, 40, 781,
           { size: 16, color: INK.foam, weight: '700' });
       }
     },

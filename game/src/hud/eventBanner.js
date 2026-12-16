@@ -9,7 +9,7 @@ export function createBanners() {
 
 export function pushBanner(banners, now, big, small, colour) {
   banners.push({ at: now, big, small, colour });
-  while (banners.length > 2) banners.shift();
+  while (banners.length > 1) banners.shift();
 }
 
 export function drawBanners(ctx, banners, now, cx, cy) {

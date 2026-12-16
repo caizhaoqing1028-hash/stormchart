@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, mkdirSync, copyFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SRC = 'art/out/views';
+const SRC = process.argv[2] || 'art/out/views';
 const DEST = 'game/harbours';
 const INDEX = 'game/src/data/harbourViews.js';
 

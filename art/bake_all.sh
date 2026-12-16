@@ -1,14 +1,15 @@
 #!/bin/sh
-# Bake every STORMCHART harbour view (about 3.5 minutes each on an RTX 5060 laptop GPU).
-# Usage: sh art/bake_all.sh [blender executable]
+# Bake every STORMCHART harbour view (about 3.7 minutes each on an RTX 5060 laptop GPU).
+# Usage: sh art/bake_all.sh [blender executable] [output dir]
 BLENDER=${1:-blender}
-OUT=art/out/views
+OUT=${2:-art/out/views}
 mkdir -p "$OUT"
 for spec in \
-  cove-1:cove:day:1 cove-2:cove:day:2 lagoon-3:lagoon:day:3 lagoon-4:lagoon:day:4 fjord-5:fjord:day:5 fjord-6:fjord:day:6 \
-  cove-7:cove:dusk:7 lagoon-8:lagoon:dusk:8 fjord-9:fjord:dusk:9 cove-10:cove:dusk:10 \
-  cove-11:cove:night:11 fjord-12:fjord:night:12 lagoon-13:lagoon:night:13 cove-14:cove:night:14 fjord-16:fjord:night:16
+  cove-1:cove:day:1 lagoon-3:lagoon:day:3 fjord-5:fjord:day:5 cove-2:cove:day:2 lagoon-4:lagoon:day:4 fjord-6:fjord:day:6 cove-17:cove:day:17 \
+  cove-7:cove:dusk:7 lagoon-8:lagoon:dusk:8 fjord-9:fjord:dusk:9 cove-10:cove:dusk:10 lagoon-18:lagoon:dusk:18 fjord-19:fjord:dusk:19 cove-21:cove:dusk:21 \
+  cove-11:cove:night:11 fjord-12:fjord:night:12 lagoon-13:lagoon:night:13 cove-14:cove:night:14 fjord-16:fjord:night:16 lagoon-20:lagoon:night:20
 do
+  if [ -f "$OUT/${spec%%:*}/view.json" ]; then echo "SKIP-DONE $spec"; continue; fi
   "$BLENDER" -b --factory-startup -P art/bake.py -- "$OUT" "$spec" 2>&1 | grep -E "KEEP|SKIP|Error|Traceback"
   echo "DONE $spec"
 done

@@ -57,7 +57,8 @@ export function createResultScreen(game) {
         const x = 164 + col * 490;
         const k = KINDS[e.change.kind];
         drawKindBadge(ctx, e.change.kind, x + 14, y - 6, 13);
-        text(ctx, e.result === 'lost' ? `LOST · ${k.title}` : k.title, x + 36, y - 8, { size: 13, color: e.result === 'lost' ? INK.wreck : k.hue, weight: '800' });
+        const tag = e.result === 'lost' ? `LOST · ${k.title}` : e.result === 'open' ? `UNCHARTED · ${k.title}` : `CHARTED · ${k.title}`;
+        text(ctx, tag, x + 36, y - 8, { size: 13, color: e.result === 'lost' ? INK.wreck : e.result === 'open' ? INK.mist : k.hue, weight: '800' });
         text(ctx, e.change.what, x + 36, y + 12, { size: 17, color: e.result === 'lost' ? '#f3a597' : INK.foam, weight: '700', maxWidth: 440 });
         if (e.result === 'lost') text(ctx, `struck by the ${e.ship.name}`, x + 450, y - 8, { size: 12, align: 'right', color: INK.wreck, weight: '700' });
       });
