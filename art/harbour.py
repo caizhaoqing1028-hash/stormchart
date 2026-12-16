@@ -120,6 +120,8 @@ def palette(theme, light):
              K.mat_flat('hull_green', (0.06, 0.32, 0.2), rough=0.35), K.mat_flat('hull_white', (0.85, 0.85, 0.82), rough=0.35),
              K.mat_flat('hull_yellow', (0.85, 0.6, 0.08), rough=0.35)]
     pal['hulls'] = hulls
+    for m in hulls:  # by name too, for colour changes that repaint a hull
+        pal[m.name.split('.')[0]] = m
     pal['walls'] = [K.mat_noisy(f'wall{i}', c, tuple(x * 0.88 for x in c), 14, rough=0.9, bump=0.15) for i, c in enumerate(t['walls'])]
     pal['roofs'] = [K.mat_bricks(f'roof{i}', c, tuple(x * 0.82 for x in c), tuple(x * 0.5 for x in c), scale=7, row_h=0.18, brick_w=0.32)
                     for i, c in enumerate(t['roofs'])]
@@ -357,9 +359,9 @@ def build(theme='cove', light='day', seed=1):
     b3, parts3 = PR.boat('boat_c', (-2.6, 2.6, 0.0), math.radians(-12), pal['hulls'][2], rng, length=1.9, sail=None)
     prop(b3, 'the green trawler', 'colour,missing,moved', members=[parts3['hull']], alt={'colour': 'hull_yellow'})
     rb = PR.rowboat('dinghy', (0.35, 1.0, 0.0), math.radians(70), pal['hulls'][3])
-    prop(rb, 'the white dinghy', 'missing,moved,turned,colour', members=[rb.children[0]], alt={'colour': 'hull_yellow'})
+    prop(rb, 'the white dinghy', 'missing,moved,turned,colour', members=[hull_of(rb)], alt={'colour': 'hull_yellow'})
     rb2 = PR.rowboat('dinghy2', (-1.6, 0.0, 0.0), math.radians(-40), pal['hulls'][4])
-    prop(rb2, 'the yellow dinghy', 'missing,turned', members=[rb2.children[0]])
+    prop(rb2, 'the yellow dinghy', 'missing,turned', members=[hull_of(rb2)])
 
     # --- buoys and markers
     for k, (bx, by, col, top) in enumerate(((-3.0, -1.6, 'buoy_red', 'cone'), (1.6, -2.4, 'buoy_green', 'ball'),
@@ -387,7 +389,7 @@ def build(theme='cove', light='day', seed=1):
     prop(bn, 'the quay bench', 'missing,moved,turned')
     PR.stairs('steps_w', (-2.0, 4.2, Q), math.pi, steps=5)
     ky = PR.kayak('kayak', (-3.6, -2.6, 0.0), 0.9, pal['buoy_yellow'])
-    prop(ky, 'the yellow kayak', 'missing,moved,turned,colour', members=[ky.children[0]], alt={'colour': 'hull_red'})
+    prop(ky, 'the yellow kayak', 'missing,moved,turned,colour', members=[hull_of(ky)], alt={'colour': 'hull_red'})
     for k in range(3):
         PR.barrel(f'quay_barrel{k}', (6.4 + k * 0.38, 3.4, Q), pal['barrel'])
     lb = PR.lamp_post('lamp_r', (4.9, -1.8, Q), pal['lamp_glass'], pal['lamp_dark'], on=light != 'day')
@@ -403,7 +405,7 @@ def build(theme='cove', light='day', seed=1):
     for k, (bx, by, rot, hull) in enumerate(((-3.9, 3.0, 0.15, 3), (3.4, 3.15, -0.1, 4), (-4.6, -0.8, 1.2, 0))):
         rbq = PR.rowboat(f'quayboat{k}', (bx, by, 0.0), rot, pal['hulls'][hull])
         if k == 1:
-            prop(rbq, 'the rowing boat by the steps', 'missing,moved,turned,colour', members=[rbq.children[0]], alt={'colour': 'hull_red'})
+            prop(rbq, 'the rowing boat by the steps', 'missing,moved,turned,colour', members=[hull_of(rbq)], alt={'colour': 'hull_red'})
     more = [((2.8, 4.65, Q), 3.6, 'coat_yellow', 'the child by the handcart', 'coat_navy', 0.48),
             ((6.6, 2.2, Q), 1.4, 'coat_green', 'the fishwife at the stall', 'coat_red', 0.6),
             ((-0.45, -1.5, Q), -0.4, 'coat_red', 'the angler at the end of the pier', 'coat_yellow', 0.6)]
@@ -481,6 +483,11 @@ def colour_name(pal, house_root):
         if hue < top:
             return word
     return 'painted'
+
+
+def hull_of(boat_root):
+    """The hull mesh of a boat prop, the part a colour change repaints."""
+    return bpy.data.objects[boat_root.name + '_hull']
 
 
 def ordinal(k):

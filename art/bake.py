@@ -244,7 +244,11 @@ def bake_view(out_dir, view_id, theme, light, seed):
     changes = []
     taken = set()
     for p, kind in plan(meta, rng):
-        undo, words = apply_change(p, kind, rng, pal)
+        try:
+            undo, words = apply_change(p, kind, rng, pal)
+        except (KeyError, ValueError, IndexError) as err:
+            print('SKIP error', view_id, p['noun'], kind, repr(err))
+            continue
         arr = render_to_array(os.path.join(tmp, f'{view_id}_change.png'))
         undo()
         delta = np.abs(arr - base).max(axis=2)

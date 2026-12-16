@@ -47,19 +47,24 @@ function overlaps(a, b, pad = 8) {
 export function dealChanges(view, count, smallest, seed) {
   const rand = seededRandom(seed);
   const rank = easeRank(view);
-  const pool = shuffleInPlace([...view.changes], rand);
-  // prefer changes at or above the set's ease floor, but fall back to any to fill the chart
-  pool.sort((a, b) => (rank.get(b.id) >= smallest) - (rank.get(a.id) >= smallest));
-  const dealt = [];
-  const props = new Set();
-  for (const c of pool) {
-    if (dealt.length >= count) break;
-    if (props.has(c.prop)) continue;
-    if (dealt.some((d) => overlaps(c, d))) continue;
-    dealt.push(c);
-    props.add(c.prop);
+  let best = [];
+  // several shuffles; keep the first that fills the chart, else the fullest
+  for (let attempt = 0; attempt < 60 && best.length < count; attempt++) {
+    const pool = shuffleInPlace([...view.changes], rand);
+    // prefer changes at or above the set's ease floor, but fall back to any to fill the chart
+    pool.sort((a, b) => (rank.get(b.id) >= smallest) - (rank.get(a.id) >= smallest));
+    const dealt = [];
+    const props = new Set();
+    for (const c of pool) {
+      if (dealt.length >= count) break;
+      if (props.has(c.prop)) continue;
+      if (dealt.some((d) => overlaps(c, d))) continue;
+      dealt.push(c);
+      props.add(c.prop);
+    }
+    if (dealt.length > best.length) best = dealt;
   }
-  return dealt.sort((a, b) => a.id - b.id);
+  return best.sort((a, b) => a.id - b.id);
 }
 
 /** Every chart of the voyage, set by set. */
