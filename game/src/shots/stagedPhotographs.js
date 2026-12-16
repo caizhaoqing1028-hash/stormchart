@@ -80,7 +80,7 @@ export async function stagePhotograph(game, shot, params) {
     game.screens.chartRoom.pointer('move', 262 + 4 * 82 + 30, 132 + 2 * 104 + 30, -1);
     return null;
   }
-  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 61 : 52));
+  const index = Number(params.get('chart') ?? (shot === 'wreck' ? 64 : 59));
   await game.playChart(index);
   const screen = game.screens.hunt;
   const hunt = screen.hunt;

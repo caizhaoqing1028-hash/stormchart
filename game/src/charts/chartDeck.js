@@ -71,7 +71,8 @@ export function dealChanges(view, count, smallest, seed) {
 export function buildVoyage(views) {
   const charts = [];
   SETS.forEach((set, si) => {
-    const lit = views.filter((v) => set.light.includes(v.light));
+    // a harbour joins a set only if it holds that many changes apart from each other
+    const lit = views.filter((v) => set.light.includes(v.light) && dealChanges(v, set.changes, 0, 7).length >= set.changes);
     const fitting = lit.length ? lit : views;
     const order = shuffleInPlace([...fitting], seededRandom(1000 + si));
     for (let j = 0; j < CHARTS_PER_SET; j++) {
