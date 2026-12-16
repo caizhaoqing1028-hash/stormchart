@@ -315,9 +315,6 @@ export function createHuntScreen(game) {
       ctx.fillStyle = ship.colour;
       ctx.fillRect(fx + 14, y, 5, 24);
       text(ctx, ship.name, fx + 26, y + 18, { size: 16, color: INK.foam, weight: '800' });
-      if (beamAlive(s.beam, h.now, isOpen(h)) && s.beam.ship === ship) {
-        text(ctx, '☀ LAMP', fx + 152, y + 18, { size: 12, color: INK.beam, weight: '900', align: 'right' });
-      }
       const ahead = openHazardsAhead(ship, isOpen(h));
       const status = ship.holdUntil > h.now ? `⚓ anchored ${Math.ceil(ship.holdUntil - h.now)}s`
         : h.now < ship.depart ? `sails in ${formatClock(ship.depart - h.now)}` : ship.docked ? 'docked' : `docks in ${formatClock(ship.depart + ship.sail - h.now)}`;
