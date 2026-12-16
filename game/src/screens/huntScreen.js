@@ -4,7 +4,7 @@
 
 import { INK, text, panel, button, inside, formatClock } from '../core/drawKit.js';
 import { paintChartAndTonight } from '../charts/tonightFromPatches.js';
-import { startHunt, sightAt, tickHunt, lightTheLamp, isOpen, countState, WRECKS_TO_CLOSE, FALSE_SIGHTING_SURGE } from '../hunt/huntRules.js';
+import { startHunt, sightAt, tickHunt, lightTheLamp, signalHold, isOpen, WRECKS_TO_CLOSE, FALSE_SIGHTING_SURGE, HOLD_SECONDS } from '../hunt/huntRules.js';
 import { drawCourses, openHazardsAhead, nextStrikeIn, DANGER_SECONDS } from '../ships/shipsOnCourse.js';
 import { aimBeam, beamAlive, drawBeam, drawBeamLabel } from '../hints/lighthouseBeam.js';
 import { createMarks, markFound, markLost, markMiss, drawMarks, pruneMarks } from '../feel/buoyMark.js';
@@ -95,6 +95,17 @@ export function createHuntScreen(game) {
     sound.lampLit();
   }
 
+  function useHold() {
+    if (!s.hunt || s.hunt.over) return;
+    const ship = signalHold(s.hunt);
+    if (!ship) {
+      pushBanner(s.banners, s.hunt.now, s.hunt.holds ? 'NO SHIP TO HOLD' : 'FLAG SPENT', s.hunt.holds ? 'no ship under way is closing on an uncharted change' : 'one hold signal a chart', INK.mist);
+      return;
+    }
+    sound.foghorn();
+    pushBanner(s.banners, s.hunt.now, 'HOLD!', `${ship.name} drops anchor for ${HOLD_SECONDS}s — chart what lies ahead of her`, ship.colour);
+  }
+
   const screen = {
     async enter({ chart }) {
       s.ready = false;
@@ -123,6 +134,7 @@ export function createHuntScreen(game) {
       return ev;
     },
     useLamp,
+    useHold,
     update(dt) {
       if (!s.ready || s.paused) return;
       if (s.hunt.over) {
@@ -158,6 +170,7 @@ export function createHuntScreen(game) {
       if (type === 'up' && btn === 2) s.loupe = false;
       if (type !== 'down' || btn !== 0) return;
       if (inside(s.buttons.lamp, x, y)) return useLamp();
+      if (inside(s.buttons.hold, x, y)) return useHold();
       if (inside(s.buttons.loupe, x, y)) { s.loupe = !s.loupe; return; }
       if (inside(s.buttons.leave, x, y)) return game.go('chartRoom');
       if (s.paused || s.hunt.over) return;
@@ -167,6 +180,7 @@ export function createHuntScreen(game) {
       if (e.code === 'KeyZ') s.loupe = down;
       if (!down) return;
       if (e.code === 'KeyH') useLamp();
+      if (e.code === 'KeyS') useHold();
       if (e.code === 'KeyP') s.paused = !s.paused;
       if (e.code === 'KeyM') sound.toggleMute();
       if (e.code === 'Escape') game.go('chartRoom');
@@ -298,7 +312,8 @@ export function createHuntScreen(game) {
       text(ctx, ship.name, 808, y + 16, { size: 17, color: INK.foam, weight: '800' });
       text(ctx, `${ship.courseName} course`, 808, y + 34, { size: 12, color: INK.mist, weight: '600' });
       const ahead = openHazardsAhead(ship, isOpen(h));
-      const status = h.now < ship.depart ? `sails in ${formatClock(ship.depart - h.now)}` : ship.docked ? 'docked' : `docks in ${formatClock(ship.depart + ship.sail - h.now)}`;
+      const status = ship.holdUntil > h.now ? `⚓ at anchor ${Math.ceil(ship.holdUntil - h.now)}s`
+        : h.now < ship.depart ? `sails in ${formatClock(ship.depart - h.now)}` : ship.docked ? 'docked' : `docks in ${formatClock(ship.depart + ship.sail - h.now)}`;
       // progress along her course
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
       ctx.fillRect(966, y + 6, 150, 10);
@@ -316,9 +331,10 @@ export function createHuntScreen(game) {
     });
     // tools
     const oilPips = '●'.repeat(h.oil) + '○'.repeat(Math.max(0, h.chart.set.oil - h.oil));
-    s.buttons.lamp = button(ctx, `LIGHTHOUSE ${oilPips}`, 776, 740, 196, 48, { key: 'H', size: 15, disabled: h.oil <= 0 });
-    s.buttons.loupe = button(ctx, 'TWIN LOUPE', 980, 740, 156, 48, { key: 'Z', size: 15, hot: !!s.loupe });
-    s.buttons.leave = button(ctx, 'CHARTS', 1144, 740, 120, 48, { key: 'Esc', size: 14 });
+    s.buttons.lamp = button(ctx, `LAMP ${oilPips}`, 776, 740, 140, 48, { key: 'H', size: 15, disabled: h.oil <= 0 });
+    s.buttons.hold = button(ctx, h.holds ? 'HOLD ⚑' : 'HOLD —', 921, 740, 120, 48, { key: 'S', size: 15, disabled: h.holds <= 0 });
+    s.buttons.loupe = button(ctx, 'LOUPE', 1046, 740, 112, 48, { key: 'Z', size: 15, hot: !!s.loupe });
+    s.buttons.leave = button(ctx, 'CHARTS', 1163, 740, 101, 48, { key: 'Esc', size: 13 });
   }
 
   return screen;

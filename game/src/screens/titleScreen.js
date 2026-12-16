@@ -63,7 +63,7 @@ export function createTitleScreen(game) {
       buttons.sail = button(ctx, 'SET SAIL', 70, 560, 260, 62, { key: '↵', size: 24, hot: true });
       buttons.room = button(ctx, 'THE CHART ROOM', 70, 636, 260, 50, { key: 'C', size: 17 });
       buttons.almanac = button(ctx, 'THE STORM ALMANAC', 70, 698, 260, 50, { key: 'A', size: 17 });
-      text(ctx, 'mouse: chart a change · H: lighthouse · Z or right button: twin loupe · P: pause · M: sound', 360, 730, { size: 14, color: INK.mist, weight: '600' });
+      text(ctx, 'mouse: chart a change · H: lighthouse · S: hold a ship · Z / right button: twin loupe · P: pause · M: sound', 360, 730, { size: 14, color: INK.mist, weight: '600' });
     },
   };
 }

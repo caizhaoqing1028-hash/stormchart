@@ -7,6 +7,7 @@ import { planShips, sailShips, surgeShips, mostUrgent, secondsUntil } from '../s
 export const WRECKS_TO_CLOSE = 3;
 export const FALSE_SIGHTING_SURGE = 3;
 export const CHAIN_WINDOW = 6; // seconds between finds that keep a chain going
+export const HOLD_SECONDS = 6; // how long a signalled ship rides at anchor
 const HIT_MARGIN = 9; // view pixels of grace around a change's patch
 
 export function startHunt(chart) {
@@ -21,6 +22,7 @@ export function startHunt(chart) {
     falseSightings: 0,
     oil: chart.set.oil,
     hintsUsed: 0,
+    holds: 1,
     chain: 0,
     lastFindAt: -99,
     score: 0,
@@ -77,6 +79,8 @@ export function sightAt(hunt, x, y) {
 export function tickHunt(hunt, dt) {
   if (hunt.over) return [];
   hunt.now += dt;
+  // a ship at anchor keeps her place: her voyage starts later by the time she waits
+  for (const ship of hunt.ships) if (ship.holdUntil > hunt.now - dt) ship.depart += Math.min(dt, ship.holdUntil - (hunt.now - dt));
   const struck = sailShips(hunt.ships, hunt.now, isOpen(hunt));
   const out = [];
   for (const { ship, change } of struck) {
@@ -112,6 +116,19 @@ export function lightTheLamp(hunt) {
   hunt.hintsUsed++;
   hunt.chain = 0;
   return urgent;
+}
+
+/**
+ * Run up the pilot's flag: the ship closest to striking an uncharted change drops anchor for a few
+ * seconds. One flag a chart, so it is spent on the moment that matters.
+ */
+export function signalHold(hunt) {
+  if (hunt.over || hunt.holds <= 0) return null;
+  const urgent = mostUrgent(hunt.ships.filter((s) => hunt.now >= s.depart && !s.docked), hunt.now, isOpen(hunt));
+  if (!urgent) return null;
+  hunt.holds--;
+  urgent.ship.holdUntil = hunt.now + HOLD_SECONDS;
+  return urgent.ship;
 }
 
 /** Stars for the chart: every change charted with no wreck is three. */

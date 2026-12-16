@@ -247,7 +247,10 @@ function drawShip(ctx, ship, now, map, scale) {
   }
   ctx.restore();
   // name tag with the time she docks
-  const label = waiting ? `${ship.name} · sails ${formatClock(ship.depart - now)}` : ship.docked ? `${ship.name} · docked` : `${ship.name} · docks ${formatClock(ship.depart + ship.sail - now)}`;
+  const anchored = ship.holdUntil > now;
+  const label = anchored ? `⚓ ${ship.name} · at anchor ${Math.ceil(ship.holdUntil - now)}s`
+    : waiting ? `${ship.name} · sails ${formatClock(ship.depart - now)}`
+      : ship.docked ? `${ship.name} · docked` : `${ship.name} · docks ${formatClock(ship.depart + ship.sail - now)}`;
   const tx = Math.max(60, Math.min(p.x, 99999));
   ctx.font = `700 ${Math.round(12 + 3 * scale)}px "Trebuchet MS", sans-serif`;
   const w = ctx.measureText(label).width + 14;

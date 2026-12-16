@@ -21,7 +21,8 @@ function clickChange(screen, change, box) {
 }
 
 /** Run the hunt screen to time `until`, charting `finds` ([change, atSeconds, panel]) on the way. */
-function sailTo(screen, until, finds, { lampAt = null, missAt = null, stopWhen = null } = {}) {
+function sailTo(screen, until, finds, { lampAt = null, missAt = null, stopWhen = null, holdAt = null } = {}) {
+  let holdDone = false;
   const step = 1 / 30;
   const todo = [...finds].sort((a, b) => a[1] - b[1]);
   let lampDone = false;
@@ -32,6 +33,10 @@ function sailTo(screen, until, finds, { lampAt = null, missAt = null, stopWhen =
     while (todo.length && todo[0][1] <= screen.hunt.now) {
       const [c, , box] = todo.shift();
       clickChange(screen, c, box);
+    }
+    if (holdAt !== null && !holdDone && screen.hunt.now >= holdAt) {
+      screen.useHold();
+      holdDone = true;
     }
     if (lampAt !== null && !lampDone && screen.hunt.now >= lampAt) {
       screen.useLamp();
@@ -82,11 +87,14 @@ export async function stagePhotograph(game, shot, params) {
   const strikes = strikeTimes(hunt);
   const byStrike = [...hunt.chart.changes].sort((a, b) => strikes.get(a.id) - strikes.get(b.id));
   if (shot === 'hunt') {
-    // first strike is missed; the next several are charted in good time; the rest still wait
-    const missed = byStrike[0];
-    const until = strikes.get(missed.id) + 6;
-    const finds = byStrike.slice(1, 5).map((c, i) => [c, until - 14 + i * 4.4, i % 2 ? LEFT : RIGHT]);
-    sailTo(screen, until, finds, { lampAt: until - 2.5 });
+    // two ships under way: the first strike was missed, the rest before now charted a few seconds
+    // ahead of their ship, one more just now; the lamp lights the next in danger
+    const until = hunt.ships[1].depart + 14;
+    const due = byStrike.filter((c) => strikes.get(c.id) < until);
+    const finds = due.slice(1).map((c, i) => [c, strikes.get(c.id) - 3, i % 2 ? LEFT : RIGHT]);
+    finds.push([byStrike[byStrike.length - 2], until - 7, LEFT]);
+    finds.push([byStrike[byStrike.length - 1], until - 0.8, RIGHT]);
+    sailTo(screen, until, finds, { lampAt: until - 2.5, holdAt: until - 3.5 });
   } else if (shot === 'wreck') {
     // Black Night: two changes lost, the second wreck happening now
     const second = byStrike[1];
