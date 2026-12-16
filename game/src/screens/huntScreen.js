@@ -13,6 +13,7 @@ import { drawHarbourLog } from '../hud/harbourLog.js';
 import { drawRemainingCounter, drawChangeSlots } from '../hud/remainingCounter.js';
 import { createBanners, pushBanner, drawBanners } from '../hud/eventBanner.js';
 import { KINDS } from '../kinds/stormChangeKinds.js';
+import { hasFog, drawSeaFog } from '../weather/seaFog.js';
 
 export const PANEL_W = 616;
 export const PANEL_H = 462;
@@ -243,9 +244,13 @@ export function createHuntScreen(game) {
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.clip();
     ctx.drawImage(picture, box.x, box.y, box.w, box.h);
+    const lit = beamAlive(s.beam, s.hunt.now, isOpen(s.hunt));
+    if (hasFog(s.hunt.chart)) {
+      drawSeaFog(ctx, box, s.hunt.ships, s.hunt.now, map, k, lit ? [{ x: s.beam.x, y: s.beam.y, r: 130 }] : []);
+    }
     // courses on both panels, ships only on TONIGHT
     drawCourses(ctx, s.hunt.ships, s.hunt.now, map, k, { showShips: isTonight, isOpen: isOpen(s.hunt) });
-    if (beamAlive(s.beam, s.hunt.now, isOpen(s.hunt))) {
+    if (lit) {
       const pool = drawBeam(ctx, s.beam, s.hunt.now, map, k, lampPoint(box), box);
       if (isTonight) drawBeamLabel(ctx, s.beam, pool, s.hunt.now);
     }

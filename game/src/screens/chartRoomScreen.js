@@ -60,7 +60,8 @@ export function createChartRoomScreen(game) {
         text(ctx, `SET ${set.roman}`, 24, y + 12, { size: 12, color: INK.mist, weight: '800' });
         text(ctx, set.name, 24, y + 36, { size: 24, color: INK.brass, weight: '700', font: 'Georgia, serif' });
         text(ctx, `${set.changes} changes a chart`, 150 + (set.name.length > 10 ? 40 : 0), y + 34, { size: 13, color: INK.foam, weight: '700' });
-        text(ctx, `${set.light.join(' & ')} · ${set.oil} lamp oil · ships every ${set.stagger}s`, 24, y + 56, { size: 12, color: INK.mist, weight: '600' });
+        const how = set.fog ? 'sea fog: clear only round the ships' : `${set.light.join(' & ')} · ships every ${set.stagger}s`;
+        text(ctx, `${how} · ${set.oil} oil`, 24, y + 56, { size: 12, color: set.fog ? INK.beam : INK.mist, weight: '600' });
       });
       game.charts.forEach((chart, i) => {
         const r = cellRect(i);

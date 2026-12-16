@@ -18,11 +18,12 @@ A spot the difference game for the make.fun bounty
   writes down what changed ("the stack of crates: 3 → 2").
 - A click on nothing is a false sighting: every ship surges three seconds closer.
 - **H** burns lamp oil: the lighthouse swings its beam onto the change in most danger (a pool of light,
-  never the exact spot). **Z** or the right button: the twin loupe. **P** pause, **M** sound.
+  never the exact spot). **S** runs up the pilot's flag, once a chart: the ship closest to striking
+  drops anchor for six seconds. **Z** or the right button: the twin loupe. **P** pause, **M** sound.
 
-72 charts in six sets — Calm Water, Fresh Breeze, Squall, Gale, Storm, Black Night — from 5 to 12 changes
-a chart, by day, at dusk and by night, with less lamp oil and less time for each change as the sets go
-on. Twelve kinds of change, shown in the Storm Almanac with real examples.
+96 charts in eight sets — Calm Water, Fresh Breeze, Squall, Gale, Storm, Fog, Hurricane, Black Night —
+from 5 to 12 changes a chart, by day, at dusk and by night, with less lamp oil and less time for each
+change as the sets go on. Twelve kinds of change, shown in the Storm Almanac with real examples.
 
 ## Fair differences
 
