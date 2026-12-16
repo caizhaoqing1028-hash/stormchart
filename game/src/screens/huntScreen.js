@@ -6,7 +6,7 @@ import { INK, text, panel, button, inside, formatClock } from '../core/drawKit.j
 import { paintChartAndTonight } from '../charts/tonightFromPatches.js';
 import { startHunt, sightAt, tickHunt, lightTheLamp, signalHold, isOpen, WRECKS_TO_CLOSE, FALSE_SIGHTING_SURGE, HOLD_SECONDS } from '../hunt/huntRules.js';
 import { drawCourses, openHazardsAhead, nextStrikeIn, DANGER_SECONDS } from '../ships/shipsOnCourse.js';
-import { aimBeam, beamAlive, drawBeam, drawBeamLabel } from '../hints/lighthouseBeam.js';
+import { aimBeam, beamAlive, drawBeam } from '../hints/lighthouseBeam.js';
 import { createMarks, markFound, markLost, markMiss, drawMarks, pruneMarks } from '../feel/buoyMark.js';
 import * as sound from '../feel/harbourSounds.js';
 import { drawHarbourLog } from '../hud/harbourLog.js';
@@ -215,10 +215,10 @@ export function createHuntScreen(game) {
     const ch = h.chart;
     text(ctx, 'STORMCHART', 16, 36, { size: 28, color: INK.brass, weight: '700', font: 'Georgia, serif' });
     const when = ch.view.light === 'day' ? 'by Day' : ch.view.light === 'dusk' ? 'at Dusk' : 'by Night';
-    text(ctx, `“${ch.name} ${when}”`, 236, 30, { size: 24, color: INK.foam, weight: '700', font: 'Georgia, serif', maxWidth: 440 });
+    text(ctx, `“${ch.name} ${when}”`, 252, 30, { size: 24, color: INK.foam, weight: '700', font: 'Georgia, serif', maxWidth: 430 });
     const t = game.totals;
     text(ctx, `SET ${ch.set.roman} ${ch.set.name.toUpperCase()} · CHART ${ch.number}/12 · ${ch.index + 1} OF ${t.charts} CHARTS, ${t.dealt.toLocaleString('en')} CHANGES, ${t.kinds} KINDS`,
-      238, 50, { size: 12, color: INK.mist, weight: '700', maxWidth: 450 });
+      254, 50, { size: 12, color: INK.mist, weight: '700', maxWidth: 440 });
     // wrecks: three hull tokens, filled red as ships are holed
     text(ctx, `WRECKS ${h.wrecks}/${WRECKS_TO_CLOSE}`, 760, 24, { size: 12, color: h.wrecks ? INK.wreck : INK.mist, weight: '800', align: 'center' });
     for (let i = 0; i < WRECKS_TO_CLOSE; i++) {
@@ -254,8 +254,7 @@ export function createHuntScreen(game) {
     // courses on both panels, ships only on TONIGHT
     drawCourses(ctx, s.hunt.ships, s.hunt.now, map, k, { showShips: isTonight, isOpen: isOpen(s.hunt) });
     if (lit) {
-      const pool = drawBeam(ctx, s.beam, s.hunt.now, map, k, lampPoint(box), box);
-      if (isTonight) drawBeamLabel(ctx, s.beam, pool, s.hunt.now);
+      drawBeam(ctx, s.beam, s.hunt.now, map, k, lampPoint(box), box);
     }
     drawMarks(ctx, s.marks, s.hunt.now, map, k, box);
     ctx.restore();
@@ -316,6 +315,9 @@ export function createHuntScreen(game) {
       ctx.fillStyle = ship.colour;
       ctx.fillRect(fx + 14, y, 5, 24);
       text(ctx, ship.name, fx + 26, y + 18, { size: 16, color: INK.foam, weight: '800' });
+      if (beamAlive(s.beam, h.now, isOpen(h)) && s.beam.ship === ship) {
+        text(ctx, '☀ LAMP', fx + 152, y + 18, { size: 12, color: INK.beam, weight: '900', align: 'right' });
+      }
       const ahead = openHazardsAhead(ship, isOpen(h));
       const status = ship.holdUntil > h.now ? `⚓ anchored ${Math.ceil(ship.holdUntil - h.now)}s`
         : h.now < ship.depart ? `sails in ${formatClock(ship.depart - h.now)}` : ship.docked ? 'docked' : `docks in ${formatClock(ship.depart + ship.sail - h.now)}`;

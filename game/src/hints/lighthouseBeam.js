@@ -2,7 +2,6 @@
 // around the change a ship will strike soonest. The pool of light narrows as it settles but never
 // shrinks to the exact spot, and it goes out after a few seconds or once that change is charted.
 
-import { INK, text } from '../core/drawKit.js';
 import { seededRandom } from '../core/seededRandom.js';
 
 const BEAM_SECONDS = 6;
@@ -73,10 +72,4 @@ export function drawBeam(ctx, beam, now, map, scale, from, clip) {
   ctx.setLineDash([]);
   ctx.restore();
   return { x: tx, y: ty, r: radius, fade };
-}
-
-export function drawBeamLabel(ctx, beam, pool, now) {
-  const left = Math.max(0, beam.eta - (now - beam.lit));
-  text(ctx, `LAMP · ${beam.ship.name} in ${Math.ceil(left)}s`, pool.x, pool.y + pool.r + 18,
-    { size: 15, align: 'center', color: INK.beam, weight: '800', shadow: true });
 }

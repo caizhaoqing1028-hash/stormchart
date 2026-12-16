@@ -89,11 +89,16 @@ export async function stagePhotograph(game, shot, params) {
   if (shot === 'hunt') {
     // two ships under way: the first strike was missed, the rest before now charted a few seconds
     // ahead of their ship, one more just now; the lamp lights the next in danger
-    const until = hunt.ships[1].depart + 14;
+    const until = Math.max(hunt.ships[1].depart + 14, strikes.get(byStrike[0].id) + 5);
     const due = byStrike.filter((c) => strikes.get(c.id) < until);
     const finds = due.slice(1).map((c, i) => [c, strikes.get(c.id) - 3, i % 2 ? LEFT : RIGHT]);
-    finds.push([byStrike[byStrike.length - 2], until - 7, LEFT]);
-    finds.push([byStrike[byStrike.length - 1], until - 2.0, RIGHT]);
+    // top up from the far end of the list so four are charted, the last one two seconds ago
+    const later = byStrike.filter((c) => !due.includes(c)).reverse();
+    const times = [until - 12, until - 9, until - 5.5, until - 2.0];
+    const need = Math.max(1, 4 - finds.length);
+    times.slice(times.length - need).forEach((t, i) => {
+      if (later[i]) finds.push([later[i], t, i % 2 ? LEFT : RIGHT]);
+    });
     sailTo(screen, until, finds, { lampAt: until - 2.5, holdAt: until - 3.5 });
   } else if (shot === 'wreck') {
     // Black Night: two changes lost, the second wreck happening now
